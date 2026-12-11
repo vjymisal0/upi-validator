@@ -262,3 +262,7 @@ npm run test:coverage
 ## Security note
 
 This package validates syntax and constructs intent URLs locally. It does not verify an account, initiate payments, or guarantee transaction success.
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
