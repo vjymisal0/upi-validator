@@ -1,12 +1,13 @@
 # upi-validator
 
-[![npm version](https://img.shields.io/npm/v/upi-validator.svg?style=flat-square&color=cb3837)](https://www.npmjs.com/package/upi-validator)
+[![npm version](https://img.shields.io/npm/v/upi-validator.svg?color=cb3837)](https://www.npmjs.com/package/upi-validator)
+[![npm downloads](https://img.shields.io/npm/dm/upi-validator.svg)](https://www.npmjs.com/package/upi-validator)
 [![CI](https://github.com/vjymisal0/upi-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/upi-validator/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg?style=flat-square)](https://www.npmjs.com/package/upi-validator)
-[![Tests Passing](https://img.shields.io/badge/Tests-47%20Passed-brightgreen.svg?style=flat-square)](https://github.com/vjymisal0/upi-validator)
-[![ESM + CommonJS](https://img.shields.io/badge/Module-ESM%20%2B%20CJS-informational.svg?style=flat-square)](https://github.com/vjymisal0/upi-validator)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)](https://www.npmjs.com/package/upi-validator)
+[![Tests Passing](https://img.shields.io/badge/Tests-47%20Passed-brightgreen.svg)](https://github.com/vjymisal0/upi-validator)
+[![ESM + CommonJS](https://img.shields.io/badge/Module-ESM%20%2B%20CJS-informational.svg)](https://github.com/vjymisal0/upi-validator)
 
 Zero-dependency, ultra-fast Indian UPI ID (VPA) validator, bank handle recognizer, and NPCI `upi://pay` deep link intent URL builder & parser for Node.js, browsers, and Edge runtimes.
 
@@ -255,13 +256,13 @@ npm run test:coverage
 
 ---
 
-## 📄 License
-
-[MIT](LICENSE) © [Vijay Misal](mailto:misalvijay153@gmail.com)
-
 ## Security note
 
 This package validates syntax and constructs intent URLs locally. It does not verify an account, initiate payments, or guarantee transaction success.
+
+## 📄 License
+
+MIT
 
 ## Support
 
