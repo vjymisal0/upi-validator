@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+- README: npm downloads badge, default badge style; License and Support are the last sections.
+
 ## 1.1.4
 
 - Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
