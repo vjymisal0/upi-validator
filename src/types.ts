@@ -12,7 +12,7 @@ export interface UpiValidationResult {
   handle: string;
   /** Name of the bank or payment app associated with the handle, if recognized */
   provider?: string;
-  /** Whether the handle exists in the NPCI registered bank/app handles database */
+  /** Whether the handle is in this package's list of bank and app handles */
   isKnownHandle: boolean;
   /** Explanation of why validation failed, if invalid */
   error?: string;
@@ -31,7 +31,7 @@ export type UpiHandleCategory =
   | "regional-rural-bank";
 
 /**
- * Detailed metadata for an official NPCI UPI handle.
+ * Detailed metadata for a known UPI handle.
  */
 export interface UpiHandleInfo {
   /** The handle without '@' (e.g. "okhdfcbank", "paytm", "ybl") */

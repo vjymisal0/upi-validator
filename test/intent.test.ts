@@ -157,6 +157,71 @@ describe("UPI Intent URI Builder & Parser", () => {
     });
   });
 
+  describe("Amounts and text that used to be misread", () => {
+    const build = (extra: object) => buildUpiIntentUri({ pa: "shop@okaxis", pn: "Shop", ...extra });
+    const link = (extra: string) => `upi://pay?pa=shop@okaxis&pn=Shop${extra}`;
+
+    it.each(["1,249.50", "100abc", "1 000", "10-20"])("refuses the amount %s", (am) => {
+      expect(() => build({ am })).toThrow("must be a valid finite number");
+      expect(() => build({ mam: am })).toThrow("must be a valid finite number");
+    });
+
+    it("still accepts plain amounts written in other ways", () => {
+      expect(build({ am: " 5 " })).toContain("am=5.00");
+      expect(build({ am: ".5" })).toContain("am=0.50");
+      expect(build({ am: "5." })).toContain("am=5.00");
+      expect(build({ am: "1e3" })).toContain("am=1000.00");
+    });
+
+    it("refuses amounts that would be written as 0.00 or lose paise", () => {
+      expect(() => build({ am: 0.001 })).toThrow("at least 0.01");
+      expect(() => build({ am: 1e21 })).toThrow("too large");
+      expect(() => build({ am: "9007199254740993" })).toThrow("too large");
+    });
+
+    it("uses INR when the currency is blank, and accepts a non-string", () => {
+      expect(build({ cu: "  " })).toContain("cu=INR");
+      expect(build({ cu: 356 })).toContain("cu=356");
+    });
+
+    it("names the field when text cannot be encoded", () => {
+      expect(() => build({ tn: "\ud800" })).toThrow("Invalid 'tn'");
+    });
+
+    it.each(["1,249", "10abc", "abc"])("does not read %s as an amount", (am) => {
+      const data = parseUpiIntentUri(link(`&am=${am}`));
+      expect(data.am).toBeUndefined();
+      expect(data.amString).toBeUndefined();
+      expect(isValidUpiIntentUri(link(`&am=${am}`))).toBe(false);
+      expect(isValidUpiIntentUri(link(`&mam=${am}`))).toBe(false);
+    });
+
+    it("rejects a negative amount but allows an empty or zero one", () => {
+      expect(isValidUpiIntentUri(link("&am=-5"))).toBe(false);
+      expect(isValidUpiIntentUri(link("&am="))).toBe(true);
+      expect(isValidUpiIntentUri(link("&am=0"))).toBe(true);
+    });
+
+    it("refuses a field that appears twice", () => {
+      expect(() => parseUpiIntentUri(link("&pa=other@ybl"))).toThrow("'pa' appears more than once");
+      expect(isValidUpiIntentUri(link("&am=1&am=1000"))).toBe(false);
+    });
+
+    it("accepts only upi://pay, not other words that start with it", () => {
+      expect(() => parseUpiIntentUri("upi://payment?pa=shop@okaxis&pn=Shop")).toThrow("Invalid URI scheme");
+      expect(isValidUpiIntentUri("UPI://PAY/?pa=shop@okaxis&pn=Shop")).toBe(true);
+    });
+
+    it("explains broken percent-encoding", () => {
+      expect(() => parseUpiIntentUri(link("&tn=100%"))).toThrow("broken percent-encoding");
+    });
+
+    it("keeps a vendor parameter named __proto__", () => {
+      const { otherParams } = parseUpiIntentUri(link("&__proto__=x"));
+      expect(Object.entries(otherParams)).toEqual([["__proto__", "x"]]);
+    });
+  });
+
   describe("Roundtrip Builder and Parser", () => {
     it("preserves all data in build -> parse roundtrip", () => {
       const options = {

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)](https://www.npmjs.com/package/upi-validator)
-[![Tests Passing](https://img.shields.io/badge/Tests-47%20Passed-brightgreen.svg)](https://github.com/vjymisal0/upi-validator)
+[![Tests Passing](https://img.shields.io/badge/Tests-71%20Passed-brightgreen.svg)](https://github.com/vjymisal0/upi-validator)
 [![ESM + CommonJS](https://img.shields.io/badge/Module-ESM%20%2B%20CJS-informational.svg)](https://github.com/vjymisal0/upi-validator)
 
 Zero-dependency, ultra-fast Indian UPI ID (VPA) validator, bank handle recognizer, and NPCI `upi://pay` deep link intent URL builder & parser for Node.js, browsers, and Edge runtimes.
@@ -16,8 +16,8 @@ Zero-dependency, ultra-fast Indian UPI ID (VPA) validator, bank handle recognize
 ## 🚀 Features
 
 - ⚡ **Zero Dependencies**: Pure TypeScript implementation with zero external runtime packages.
-- 🎯 **NPCI Compliance**: Full validation of Indian Unified Payments Interface (UPI) VPA specifications (length limits, character sets, separators).
-- 🏦 **170+ Official Handles**: Extensive registry of NPCI-approved bank and PSP handles (Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, SBI, HDFC, ICICI, Axis, Kotak, RRBs, SFBs).
+- 🎯 **Format Checks**: Checks the length, characters and separator of a UPI ID (VPA) and says what is wrong.
+- 🏦 **328 Known Handles**: Names the app or bank behind a handle. 213 of them are on [NPCI's published lists](https://www.npci.org.in/product/upi/all-members) of live apps, read on 2026-12-30. The rest are older or could not be confirmed there.
 - 🔗 **NPCI Intent Deep Links**: Create and parse official `upi://pay` deep links with query parameters (`pa`, `pn`, `am`, `cu`, `tn`, `tr`, `mc`, `url`, `sign`).
 - 📦 **Dual ESM & CommonJS**: Ships with complete ES module and CommonJS distributions with `.d.ts` declaration maps.
 - 🛡️ **Type-Safe**: 100% strict TypeScript typing out of the box.
@@ -83,7 +83,7 @@ const intentUri = buildUpiIntentUri({
 });
 
 console.log(intentUri);
-// upi://pay?pa=merchant%40okhdfcbank&pn=Acme%20Retail%20Store&am=1249.50&cu=INR&tn=Order%20%2384920&tr=TXN84920
+// upi://pay?pa=merchant%40okhdfcbank&pn=Acme%20Retail%20Store&tr=TXN84920&am=1249.50&cu=INR&tn=Order%20%2384920
 ```
 
 ### 3. Parse and Validate UPI Deep Links
@@ -107,7 +107,7 @@ console.log(data.validationResult.provider); // "PhonePe"
 
 ### `validateUpiId(vpa: unknown): UpiValidationResult`
 
-Validates structure, characters, length, and checks against the registry of registered NPCI bank and PSP handles.
+Validates structure, characters and length, and looks the handle up in this package's list. An ID with an unknown handle can still be valid: check `isKnownHandle`.
 
 ```ts
 interface UpiValidationResult {
@@ -131,14 +131,17 @@ interface UpiValidationResult {
   - Cannot contain consecutive special characters (`..`, `--`, `__`, `.-`).
 - **Handle** (`...@handle`):
   - 2 to 64 characters.
-  - Allowed characters: alphanumeric (`a-z`, `0-9`) and dot (`.`).
+  - Allowed characters: alphanumeric (`a-z`, `0-9`), dot (`.`) and hyphen (`-`).
   - Cannot be purely numeric.
+  - Cannot begin or end with a dot or hyphen.
 
 ---
 
 ### `buildUpiIntentUri(options: UpiIntentOptions): string`
 
-Constructs an NPCI-compliant `upi://pay` URI with validated parameters.
+Constructs a `upi://pay` URI. It checks the payee UPI ID, that a name is present, and the amounts. Other fields are trimmed and encoded, not checked.
+
+An amount must be a plain number of at least 0.01 and is rounded to 2 decimal places. Text such as `"1,249"` throws an error.
 
 ```ts
 interface UpiIntentOptions {
@@ -175,7 +178,9 @@ interface UpiIntentOptions {
 
 ### `parseUpiIntentUri(uri: string): UpiIntentData`
 
-Parses query parameters from a `upi://pay` string and validates payee address `pa`.
+Parses query parameters from a `upi://pay` string and validates payee address `pa`. Read the outcome from `validationResult`: an invalid `pa` does not throw.
+
+It throws if the text does not start with `upi://pay`, if `pa` or `pn` is missing, if one of the fields below appears twice, or if the percent-encoding is broken. An amount that is not a number leaves `am` and `amString` undefined.
 
 ```ts
 interface UpiIntentData {
@@ -207,26 +212,28 @@ interface UpiIntentData {
 - `isValidUpiId(vpa: unknown): boolean`: Fast boolean check for UPI ID validity.
 - `getUpiHandle(vpa: string): string | null`: Extracts and normalizes handle string, or returns `null` if invalid.
 - `normalizeUpiId(vpa: string): string`: Normalizes valid UPI ID to lowercase string, throws if invalid.
-- `isKnownUpiHandle(handle: string): boolean`: Checks whether a handle exists in the NPCI registry.
+- `isKnownUpiHandle(handle: string): boolean`: Checks whether a handle is in this package's list.
 - `getUpiProvider(handleOrVpa: string): string | undefined`: Looks up provider name from handle or full VPA.
 - `getHandleInfo(handle: string): UpiHandleInfo | undefined`: Retrieves detailed metadata for a handle.
-- `getAllHandles(): readonly UpiHandleInfo[]`: Returns the complete registry of 170+ approved handles.
-- `isValidUpiIntentUri(uri: string): boolean`: Validates whether a URI is a correct `upi://pay` intent link.
+- `getAllHandles(): readonly UpiHandleInfo[]`: Returns all 328 known handles.
+- `isValidUpiIntentUri(uri: string): boolean`: Checks that a URI is a `upi://pay` link with a valid `pa`, a name, and amounts that are empty or a number of 0 or more.
 
 ---
 
-## 🏦 Supported UPI Handles (170+ Handles)
+## 🏦 Known UPI Handles
+
+A selection. `getAllHandles()` returns the full list.
 
 | Category | Popular Handles | Provider / Sponsor |
 | :--- | :--- | :--- |
 | **Google Pay** | `@okhdfcbank`, `@okaxis`, `@okicici`, `@oksbi`, `@okbizaxis` | Google Pay (HDFC, Axis, ICICI, SBI) |
-| **PhonePe** | `@ybl`, `@ibl`, `@axl` | PhonePe (YES Bank, IndusInd, Axis) |
-| **Paytm** | `@paytm`, `@ptsbi`, `@pthdfc`, `@ptaxis`, `@pticici` | Paytm (PPBL, SBI, HDFC, Axis, ICICI) |
+| **PhonePe** | `@ybl`, `@ibl`, `@axl` | PhonePe (YES Bank, ICICI, Axis) |
+| **Paytm** | `@paytm`, `@ptyes`, `@ptsbi`, `@pthdfc`, `@ptaxis` | Paytm (YES Bank, SBI, HDFC, Axis) |
 | **BHIM / NPCI** | `@upi`, `@bhim` | BHIM UPI (NPCI) |
-| **Amazon Pay** | `@apl`, `@rapl` | Amazon Pay (Axis Bank, RBL Bank) |
+| **Amazon Pay** | `@apl`, `@rapl`, `@yapl` | Amazon Pay (Axis Bank, RBL Bank, YES Bank) |
 | **WhatsApp Pay** | `@waaxis`, `@wahdfcbank`, `@waicici`, `@wasbi` | WhatsApp Pay |
-| **CRED** | `@ckers`, `@cbaxis`, `@cbsbi`, `@cbicici`, `@cbhdfc` | CRED |
-| **FinTechs** | `@ikwik`, `@mbk`, `@slice`, `@jupiteraxis`, `@navi`, `@super`, `@postpe`, `@fam`, `@kiwi` | MobiKwik, Jupiter, Slice, Navi, BharatPe |
+| **CRED** | `@axisb`, `@yescred`, `@cred` | CRED (Axis Bank, YES Bank) |
+| **FinTechs** | `@ikwik`, `@mbk`, `@jupiteraxis`, `@naviaxis`, `@superyes`, `@bpunity`, `@yesfam`, `@goaxb`, `@yesg` | MobiKwik, Jupiter, Navi, super.money, BharatPe, FamApp, Kiwi, Groww |
 | **Payments Banks** | `@airtel`, `@ippb`, `@postbank`, `@jio`, `@fino`, `@nsdl` | Airtel, India Post, Jio, Fino, NSDL |
 | **Public Sector Banks** | `@sbi`, `@pnb`, `@bob`, `@canbank`, `@cnrb`, `@uboi`, `@boi`, `@indianbank`, `@cbi`, `@iob`, `@uco`, `@mahb`, `@psb`, `@idbi` | SBI, PNB, BOB, Canara, Union, BOI, etc. |
 | **Private Sector Banks** | `@hdfcbank`, `@icici`, `@axisbank`, `@kotak`, `@indus`, `@federal`, `@yesbank`, `@rbl`, `@idfcbank`, `@sc`, `@hsbc`, `@dbs` | HDFC, ICICI, Axis, Kotak, Federal, etc. |
@@ -239,7 +246,7 @@ interface UpiIntentData {
 ## ⚡ Performance
 
 - **O(1) Handle Lookups**: Internal registry utilizes a pre-computed hash `Map` for instant O(1) handle validation.
-- **Zero Allocations for Simple Checks**: Regular expressions are compiled once at module load.
+- Regular expressions are compiled once at module load.
 - Validation benchmarks easily exceed **1,000,000+ operations/second** on modern hardware.
 
 ---

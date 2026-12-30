@@ -16,10 +16,19 @@ const PURELY_NUMERIC_REGEX = /^\d+$/;
 const CONSECUTIVE_SPECIAL_REGEX = /[._-]{2,}/;
 const STARTS_OR_ENDS_WITH_SPECIAL_REGEX = /^[._-]|[._-]$/;
 
+/** Text for a value that is not a string. Some objects cannot be converted. */
+function toText(value: unknown): string {
+  try {
+    return String(value ?? "");
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Validates an Indian UPI Virtual Payment Address (VPA / UPI ID) according to
- * NPCI format specifications, validates structural constraints, and checks against
- * known registered bank/PSP handles.
+ * Validates an Indian UPI Virtual Payment Address (VPA / UPI ID): checks its length,
+ * characters and separator, then looks up the handle in this package's list.
+ * It does not check that the UPI ID exists.
  *
  * @param vpa - The UPI ID to validate (e.g. "user@okhdfcbank", "9876543210@paytm")
  * @returns A structured `UpiValidationResult`
@@ -36,7 +45,7 @@ export function validateUpiId(vpa: unknown): UpiValidationResult {
   if (typeof vpa !== "string") {
     return {
       isValid: false,
-      vpa: String(vpa ?? ""),
+      vpa: toText(vpa),
       username: "",
       handle: "",
       isKnownHandle: false,
@@ -107,7 +116,8 @@ export function validateUpiId(vpa: unknown): UpiValidationResult {
     };
   }
 
-  if (!USERNAME_ALLOWED_CHARS_REGEX.test(username)) {
+  // Test the raw text: lowercasing turns U+212A KELVIN SIGN into a plain "k".
+  if (!USERNAME_ALLOWED_CHARS_REGEX.test(rawUsername)) {
     return {
       isValid: false,
       vpa: trimmed,
@@ -152,14 +162,14 @@ export function validateUpiId(vpa: unknown): UpiValidationResult {
     };
   }
 
-  if (!HANDLE_ALLOWED_CHARS_REGEX.test(handle)) {
+  if (!HANDLE_ALLOWED_CHARS_REGEX.test(rawHandle)) {
     return {
       isValid: false,
       vpa: trimmed,
       username,
       handle,
       isKnownHandle: false,
-      error: "Handle contains invalid characters. Only alphanumeric characters and dots are allowed",
+      error: "Handle contains invalid characters. Only alphanumeric, dot (.) and hyphen (-) are allowed",
     };
   }
 

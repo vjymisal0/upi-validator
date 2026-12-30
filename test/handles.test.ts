@@ -8,6 +8,7 @@ import {
   NPCI_HANDLES_MAP,
   TOTAL_KNOWN_HANDLES,
 } from "../src/handles";
+import { BANK_APPS, THIRD_PARTY_APPS, WALLET_APPS } from "./npci-handles";
 
 describe("NPCI Handles Database & Recognition", () => {
   it("contains more than 130 registered handles (requirement check)", () => {
@@ -85,5 +86,39 @@ describe("NPCI Handles Database & Recognition", () => {
     expect(getHandleInfo(undefined)).toBeUndefined();
     // @ts-expect-error test invalid input
     expect(getUpiProvider(123)).toBeUndefined();
+  });
+
+  it("finds a handle written with spaces before the @", () => {
+    expect(isKnownUpiHandle(" @okaxis ")).toBe(true);
+    expect(getHandleInfo(" @okaxis")?.provider).toBe("Google Pay");
+  });
+
+  it("names no provider when there is more than one @", () => {
+    expect(getUpiProvider("shop@okaxis@example")).toBeUndefined();
+    expect(getUpiProvider("@okaxis")).toBe("Google Pay");
+  });
+});
+
+describe("Handles on NPCI's published lists", () => {
+  it("names the app and partner bank of every third-party app handle", () => {
+    for (const [app, bank, handles] of THIRD_PARTY_APPS) {
+      for (const handle of handles.split(" ")) {
+        expect(getHandleInfo(handle), handle).toMatchObject({ provider: app, bank });
+      }
+    }
+  });
+
+  it("names the bank of every bank app handle", () => {
+    for (const [bank, handles] of BANK_APPS) {
+      for (const handle of handles.split(" ")) {
+        expect(getHandleInfo(handle)?.bank, handle).toBe(bank);
+      }
+    }
+  });
+
+  it("names the app of every wallet handle", () => {
+    for (const [app, handle] of WALLET_APPS) {
+      expect(getHandleInfo(handle)?.provider, handle).toBe(app);
+    }
   });
 });

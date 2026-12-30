@@ -165,6 +165,26 @@ describe("validateUpiId", () => {
     });
   });
 
+  describe("Input that is hard to read", () => {
+    it("rejects letters that only look like a-z after lowercasing", () => {
+      // U+212A KELVIN SIGN becomes a plain "k" in lowercase
+      expect(validateUpiId("\u212Aiosk@okaxis").isValid).toBe(false);
+      expect(validateUpiId("kiosk@o\u212Aaxis").isValid).toBe(false);
+    });
+
+    it("returns a result for objects that cannot be turned into text", () => {
+      const res = validateUpiId(Object.create(null));
+      expect(res.isValid).toBe(false);
+      expect(res.vpa).toBe("");
+      expect(res.error).toContain("must be a string");
+    });
+
+    it("lists every character a handle may contain in its error", () => {
+      expect(validateUpiId("user@sub-bank").isValid).toBe(true);
+      expect(validateUpiId("user@sub_bank").error).toContain("dot (.) and hyphen (-)");
+    });
+  });
+
   describe("Helper functions", () => {
     it("isValidUpiId returns boolean", () => {
       expect(isValidUpiId("user@okhdfcbank")).toBe(true);

@@ -3,6 +3,33 @@ import { validateUpiId } from "./validator";
 
 const UPI_SCHEME_PREFIX = "upi://pay";
 
+// The whole text must be a number. parseFloat alone reads "1,249" as 1.
+const AMOUNT_REGEX = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+// Above this a JavaScript number can no longer hold every paisa.
+const MAX_AMOUNT = Number.MAX_SAFE_INTEGER / 100;
+
+const STANDARD_FIELDS: ReadonlySet<string> = new Set([
+  "pa",
+  "pn",
+  "mc",
+  "tr",
+  "tid",
+  "am",
+  "mam",
+  "cu",
+  "tn",
+  "url",
+  "mode",
+  "orgid",
+  "sign",
+]);
+
+/** Reads a whole string as a number, or returns NaN. */
+function readAmount(text: string): number {
+  const trimmed = text.trim();
+  return AMOUNT_REGEX.test(trimmed) ? Number(trimmed) : NaN;
+}
+
 /**
  * Formats and validates a numerical amount into a standardized 2-decimal string.
  *
@@ -11,7 +38,7 @@ const UPI_SCHEME_PREFIX = "upi://pay";
  * @returns Formatted amount string (e.g. "150.00")
  */
 function formatAmount(amount: number | string, paramName = "am"): string {
-  const num = typeof amount === "string" ? parseFloat(amount.trim()) : amount;
+  const num = typeof amount === "string" ? readAmount(amount) : amount;
 
   if (typeof num !== "number" || isNaN(num) || !isFinite(num)) {
     throw new Error(`Invalid '${paramName}': amount must be a valid finite number`);
@@ -21,7 +48,34 @@ function formatAmount(amount: number | string, paramName = "am"): string {
     throw new Error(`Invalid '${paramName}': amount must be greater than 0`);
   }
 
-  return num.toFixed(2);
+  if (num > MAX_AMOUNT) {
+    throw new Error(`Invalid '${paramName}': amount is too large`);
+  }
+
+  const formatted = num.toFixed(2);
+  if (formatted === "0.00") {
+    throw new Error(`Invalid '${paramName}': amount must be at least 0.01`);
+  }
+
+  return formatted;
+}
+
+/** Percent-encodes a value. Half of a surrogate pair cannot be encoded. */
+function encodeValue(paramName: string, value: string): string {
+  try {
+    return encodeURIComponent(value);
+  } catch {
+    throw new Error(`Invalid '${paramName}': text contains a broken character that cannot be encoded`);
+  }
+}
+
+/** Decodes one part of the query string. */
+function decodePart(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    throw new Error("UPI Intent URI contains broken percent-encoding");
+  }
 }
 
 /**
@@ -41,7 +95,7 @@ function formatAmount(amount: number | string, paramName = "am"): string {
  *   tn: "Order #9823",
  *   tr: "TXN12345678"
  * });
- * // uri === "upi://pay?pa=merchant%40okaxis&pn=Acme%20Store&am=499.50&cu=INR&tn=Order%20%239823&tr=TXN12345678"
+ * // uri === "upi://pay?pa=merchant%40okaxis&pn=Acme%20Store&tr=TXN12345678&am=499.50&cu=INR&tn=Order%20%239823"
  * ```
  */
 export function buildUpiIntentUri(options: UpiIntentOptions): string {
@@ -125,7 +179,7 @@ export function buildUpiIntentUri(options: UpiIntentOptions): string {
   }
 
   // 8. cu (Currency)
-  const currency = (cu || "INR").trim().toUpperCase();
+  const currency = String(cu ?? "").trim().toUpperCase() || "INR";
   queryParams.push(["cu", currency]);
 
   // 9. tn (Transaction Note)
@@ -170,10 +224,47 @@ export function buildUpiIntentUri(options: UpiIntentOptions): string {
 
   // Build query string using strict encodeURIComponent
   const queryString = queryParams
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .map(([k, v]) => `${k}=${encodeValue(k, v)}`)
     .join("&");
 
   return `${UPI_SCHEME_PREFIX}?${queryString}`;
+}
+
+/** Checks the start of the link and splits its query string into fields. */
+function readQuery(uri: string): { trimmed: string; seen: Map<string, string> } {
+  if (typeof uri !== "string" || uri.trim().length === 0) {
+    throw new Error("UPI Intent URI must be a non-empty string");
+  }
+
+  const trimmed = uri.trim();
+
+  // Validate scheme prefix
+  const qIndex = trimmed.indexOf("?");
+  const schemePart = qIndex === -1 ? trimmed : trimmed.substring(0, qIndex);
+
+  if (!/^upi:\/\/pay\/?$/i.test(schemePart)) {
+    throw new Error(`Invalid URI scheme: Expected 'upi://pay...', got '${schemePart}'`);
+  }
+
+  if (qIndex === -1 || qIndex === trimmed.length - 1) {
+    throw new Error("UPI Intent URI must contain query parameters");
+  }
+
+  const queryString = trimmed.substring(qIndex + 1);
+  const paramPairs = queryString.split("&");
+  const seen = new Map<string, string>();
+
+  for (const pair of paramPairs) {
+    if (!pair) continue;
+    const eqIndex = pair.indexOf("=");
+    const key = decodePart(eqIndex === -1 ? pair : pair.substring(0, eqIndex));
+    if (STANDARD_FIELDS.has(key) && seen.has(key)) {
+      throw new Error(`Parameter '${key}' appears more than once in UPI URI`);
+    }
+    seen.set(key, eqIndex === -1 ? "" : decodePart(pair.substring(eqIndex + 1)));
+  }
+
+  return { trimmed, seen };
 }
 
 /**
@@ -193,41 +284,8 @@ export function buildUpiIntentUri(options: UpiIntentOptions): string {
  * ```
  */
 export function parseUpiIntentUri(uri: string): UpiIntentData {
-  if (typeof uri !== "string" || uri.trim().length === 0) {
-    throw new Error("UPI Intent URI must be a non-empty string");
-  }
-
-  const trimmed = uri.trim();
-
-  // Validate scheme prefix
-  const qIndex = trimmed.indexOf("?");
-  const schemePart = qIndex === -1 ? trimmed : trimmed.substring(0, qIndex);
-
-  if (!schemePart.toLowerCase().startsWith("upi://pay")) {
-    throw new Error(`Invalid URI scheme: Expected 'upi://pay...', got '${schemePart}'`);
-  }
-
-  if (qIndex === -1 || qIndex === trimmed.length - 1) {
-    throw new Error("UPI Intent URI must contain query parameters");
-  }
-
-  const queryString = trimmed.substring(qIndex + 1);
-  const paramPairs = queryString.split("&");
-  const params: Record<string, string> = {};
-
-  for (const pair of paramPairs) {
-    if (!pair) continue;
-    const eqIndex = pair.indexOf("=");
-    if (eqIndex === -1) {
-      const key = decodeURIComponent(pair);
-      params[key] = "";
-    } else {
-      const key = decodeURIComponent(pair.substring(0, eqIndex));
-      const value = decodeURIComponent(pair.substring(eqIndex + 1));
-      params[key] = value;
-    }
-  }
-
+  const { trimmed, seen } = readQuery(uri);
+  const params: Record<string, string | undefined> = Object.fromEntries(seen);
   const pa = params["pa"] || "";
   const pn = params["pn"] || "";
 
@@ -245,7 +303,7 @@ export function parseUpiIntentUri(uri: string): UpiIntentData {
   let am: number | undefined;
   let amString: string | undefined;
   if (params["am"] !== undefined && params["am"] !== "") {
-    const parsed = parseFloat(params["am"]);
+    const parsed = readAmount(params["am"]);
     if (!isNaN(parsed) && isFinite(parsed)) {
       am = parsed;
       amString = params["am"];
@@ -256,7 +314,7 @@ export function parseUpiIntentUri(uri: string): UpiIntentData {
   let mam: number | undefined;
   let mamString: string | undefined;
   if (params["mam"] !== undefined && params["mam"] !== "") {
-    const parsed = parseFloat(params["mam"]);
+    const parsed = readAmount(params["mam"]);
     if (!isNaN(parsed) && isFinite(parsed)) {
       mam = parsed;
       mamString = params["mam"];
@@ -264,28 +322,9 @@ export function parseUpiIntentUri(uri: string): UpiIntentData {
   }
 
   // Collect other parameters not in standard fields
-  const standardFields = new Set([
-    "pa",
-    "pn",
-    "mc",
-    "tr",
-    "tid",
-    "am",
-    "mam",
-    "cu",
-    "tn",
-    "url",
-    "mode",
-    "orgid",
-    "sign",
-  ]);
-
-  const otherParams: Record<string, string> = {};
-  for (const [k, v] of Object.entries(params)) {
-    if (!standardFields.has(k)) {
-      otherParams[k] = v;
-    }
-  }
+  const otherParams: Record<string, string> = Object.fromEntries(
+    [...seen].filter(([key]) => !STANDARD_FIELDS.has(key))
+  );
 
   return {
     rawUri: trimmed,
@@ -317,8 +356,15 @@ export function parseUpiIntentUri(uri: string): UpiIntentData {
  */
 export function isValidUpiIntentUri(uri: string): boolean {
   try {
-    const result = parseUpiIntentUri(uri);
-    return result.validationResult.isValid;
+    const { seen } = readQuery(uri);
+    // An empty amount means the payer types it. Anything else must be a number, 0 or more.
+    const amountsOk = ["am", "mam"].every((key) => {
+      const raw = seen.get(key);
+      if (!raw) return true;
+      const amount = readAmount(raw);
+      return amount >= 0 && isFinite(amount);
+    });
+    return amountsOk && parseUpiIntentUri(uri).validationResult.isValid;
   } catch {
     return false;
   }

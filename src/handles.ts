@@ -1,8 +1,10 @@
 import { UpiHandleInfo } from "./types";
 
 /**
- * NPCI-approved bank and PSP handles database.
- * Normalised to lowercase without leading '@'.
+ * Known bank and app handles, in lowercase without the leading '@'.
+ *
+ * Includes every handle on NPCI's published lists of live apps as of 2026-12-30.
+ * The other handles here are older or could not be confirmed on those lists.
  */
 export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   // ----------------------------------------------------
@@ -15,10 +17,10 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "okbizaxis", provider: "Google Pay for Business", bank: "Axis Bank", category: "app" },
 
   { handle: "ybl", provider: "PhonePe", bank: "YES Bank", category: "app" },
-  { handle: "ibl", provider: "PhonePe", bank: "IndusInd Bank", category: "app" },
+  { handle: "ibl", provider: "PhonePe", bank: "ICICI Bank", category: "app" },
   { handle: "axl", provider: "PhonePe", bank: "Axis Bank", category: "app" },
 
-  { handle: "paytm", provider: "Paytm", bank: "Paytm Payments Bank / Partner Banks", category: "app" },
+  { handle: "paytm", provider: "Paytm", bank: "YES Bank", category: "app" },
   { handle: "ptsbi", provider: "Paytm", bank: "State Bank of India", category: "app" },
   { handle: "pthdfc", provider: "Paytm", bank: "HDFC Bank", category: "app" },
   { handle: "ptaxis", provider: "Paytm", bank: "Axis Bank", category: "app" },
@@ -41,7 +43,7 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "cbicici", provider: "CRED", bank: "ICICI Bank", category: "fintech" },
   { handle: "cbhdfc", provider: "CRED", bank: "HDFC Bank", category: "fintech" },
 
-  { handle: "ikwik", provider: "MobiKwik", bank: "ICICI Bank", category: "fintech" },
+  { handle: "ikwik", provider: "MobiKwik", bank: "HDFC Bank", category: "fintech" },
   { handle: "mbk", provider: "MobiKwik", category: "fintech" },
   { handle: "slice", provider: "Slice", bank: "North East Small Finance Bank", category: "fintech" },
   { handle: "jupiteraxis", provider: "Jupiter Money", bank: "Axis Bank", category: "fintech" },
@@ -49,7 +51,7 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "navi", provider: "Navi", bank: "Karnataka Bank", category: "fintech" },
   { handle: "postpe", provider: "BharatPe / postpe", bank: "YES Bank", category: "fintech" },
   { handle: "bharatpe", provider: "BharatPe", bank: "YES Bank", category: "fintech" },
-  { handle: "fam", provider: "FamPay", bank: "IDFC FIRST Bank", category: "fintech" },
+  { handle: "fam", provider: "FamApp by Trio", category: "fintech" },
   { handle: "super", provider: "super.money", bank: "Utkarsh Small Finance Bank", category: "fintech" },
   { handle: "groww", provider: "Groww", bank: "YES Bank", category: "fintech" },
   { handle: "zerodha", provider: "Zerodha", category: "fintech" },
@@ -60,7 +62,7 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "uni", provider: "Uni Cards", bank: "YES Bank", category: "fintech" },
   { handle: "twid", provider: "Twid Pay", bank: "YES Bank", category: "fintech" },
   { handle: "tataneu", provider: "Tata Neu", bank: "HDFC Bank", category: "fintech" },
-  { handle: "abfspay", provider: "Aditya Birla Capital", bank: "YES Bank", category: "fintech" },
+  { handle: "abfspay", provider: "Bajaj Finserv", bank: "Axis Bank", category: "fintech" },
   { handle: "bpay", provider: "Bajaj Pay", bank: "RBL Bank", category: "fintech" },
   { handle: "bajaj", provider: "Bajaj Pay", bank: "RBL Bank", category: "fintech" },
   { handle: "mi", provider: "Mi Pay", bank: "ICICI Bank", category: "fintech" },
@@ -117,11 +119,11 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "chillr", provider: "HDFC Chillr", bank: "HDFC Bank", category: "app" },
   { handle: "icici", provider: "ICICI Bank", bank: "ICICI Bank", category: "bank" },
   { handle: "pockets", provider: "ICICI Pockets", bank: "ICICI Bank", category: "app" },
-  { handle: "tapicici", provider: "ICICI TapPay", bank: "ICICI Bank", category: "app" },
+  { handle: "tapicici", provider: "Tata Neu", bank: "ICICI Bank", category: "app" },
   { handle: "axisbank", provider: "Axis Bank", bank: "Axis Bank", category: "bank" },
   { handle: "axis", provider: "Axis Bank", bank: "Axis Bank", category: "bank" },
   { handle: "lime", provider: "Axis Lime", bank: "Axis Bank", category: "app" },
-  { handle: "pingpay", provider: "Axis Pingpay", bank: "Axis Bank", category: "app" },
+  { handle: "pingpay", provider: "Samsung Pay", bank: "Axis Bank", category: "app" },
   { handle: "kotak", provider: "Kotak Mahindra Bank", bank: "Kotak Mahindra Bank", category: "bank" },
   { handle: "kmbl", provider: "Kotak Mahindra Bank", bank: "Kotak Mahindra Bank", category: "bank" },
   { handle: "kaypay", provider: "Kotak Kaypay", bank: "Kotak Mahindra Bank", category: "app" },
@@ -234,6 +236,149 @@ export const NPCI_HANDLES_LIST: readonly UpiHandleInfo[] = [
   { handle: "vkgb", provider: "Vidharbha Konkan Gramin Bank", bank: "Bank of India", category: "regional-rural-bank" },
   { handle: "cggb", provider: "Chaitanya Godavari Grameena Bank", bank: "Union Bank of India", category: "regional-rural-bank" },
   { handle: "tngb", provider: "Tamil Nadu Grama Bank", bank: "Indian Bank", category: "regional-rural-bank" },
+
+  // ----------------------------------------------------
+  // More handles from NPCI's published lists, read on 2026-12-30:
+  // https://www.npci.org.in/product/upi/all-members
+  // ----------------------------------------------------
+  // Third-party apps
+  { handle: "abaxis", provider: "Aditya Birla Capital Digital", bank: "Axis Bank", category: "fintech" },
+  { handle: "abcdicici", provider: "Aditya Birla Capital Digital", bank: "ICICI Bank", category: "fintech" },
+  { handle: "yapl", provider: "Amazon Pay", bank: "YES Bank", category: "app" },
+  { handle: "bpunity", provider: "BharatPe", bank: "Unity Small Finance Bank", category: "fintech" },
+  { handle: "jarunity", provider: "ChangeJar", bank: "Unity Small Finance Bank", category: "fintech" },
+  { handle: "cqaxis", provider: "CheQ", bank: "Axis Bank", category: "fintech" },
+  { handle: "axisb", provider: "CRED", bank: "Axis Bank", category: "fintech" },
+  { handle: "yescred", provider: "CRED", bank: "YES Bank", category: "fintech" },
+  { handle: "yescurie", provider: "Curie Money", bank: "YES Bank", category: "fintech" },
+  { handle: "yesfam", provider: "FamApp by Trio", bank: "YES Bank", category: "fintech" },
+  { handle: "fvaxis", provider: "Fave", bank: "Axis Bank", category: "fintech" },
+  { handle: "fbyes", provider: "Fibe", bank: "YES Bank", category: "fintech" },
+  { handle: "fkaxis", provider: "Flipkart UPI", bank: "Axis Bank", category: "app" },
+  { handle: "gsaxis", provider: "GoodScore", bank: "Axis Bank", category: "fintech" },
+  { handle: "yesg", provider: "Groww", bank: "YES Bank", category: "fintech" },
+  { handle: "hfaxis", provider: "Hero FinCorp", bank: "Axis Bank", category: "fintech" },
+  { handle: "inhdfc", provider: "INDmoney", bank: "HDFC Bank", category: "fintech" },
+  { handle: "jpyes", provider: "JUMPP", bank: "YES Bank", category: "fintech" },
+  { handle: "goaxb", provider: "Kiwi", bank: "Axis Bank", category: "fintech" },
+  { handle: "kbaxis", provider: "KreditBee", bank: "Axis Bank", category: "fintech" },
+  { handle: "kphdfc", provider: "Kredit.Pe", bank: "HDFC Bank", category: "fintech" },
+  { handle: "mbkns", provider: "MobiKwik", bank: "NSDL Payments Bank", category: "fintech" },
+  { handle: "mvhdfc", provider: "Money View", bank: "HDFC Bank", category: "fintech" },
+  { handle: "mlyes", provider: "Multipl", bank: "YES Bank", category: "fintech" },
+  { handle: "naviaxis", provider: "Navi", bank: "Axis Bank", category: "fintech" },
+  { handle: "nyes", provider: "Navi", bank: "YES Bank", category: "fintech" },
+  { handle: "nvdcb", provider: "Novio", bank: "DCB Bank", category: "fintech" },
+  { handle: "ltyes", provider: "Light", bank: "YES Bank", category: "fintech" },
+  { handle: "lxaxis", provider: "Lxme UPI", bank: "Axis Bank", category: "fintech" },
+  { handle: "oneyes", provider: "OneCard", bank: "YES Bank", category: "fintech" },
+  { handle: "ptyes", provider: "Paytm", bank: "YES Bank", category: "app" },
+  { handle: "yespop", provider: "POP UPI", bank: "YES Bank", category: "fintech" },
+  { handle: "rpaxis", provider: "Rediff", bank: "Axis Bank", category: "fintech" },
+  { handle: "rfunity", provider: "Refyne", bank: "Unity Small Finance Bank", category: "fintech" },
+  { handle: "seyes", provider: "SalarySe", bank: "YES Bank", category: "fintech" },
+  { handle: "pnyes", provider: "Saathi - PayNearby", bank: "YES Bank", category: "fintech" },
+  { handle: "tlaxis", provider: "Scapia", bank: "Axis Bank", category: "fintech" },
+  { handle: "spyes", provider: "ShePays", bank: "YES Bank", category: "fintech" },
+  { handle: "shriramhdfcbank", provider: "Shriram One", bank: "HDFC Bank", category: "fintech" },
+  { handle: "smyes", provider: "Snapmint", bank: "YES Bank", category: "fintech" },
+  { handle: "sfunity", provider: "Stashfin", bank: "Unity Small Finance Bank", category: "fintech" },
+  { handle: "superyes", provider: "super.money", bank: "YES Bank", category: "fintech" },
+  { handle: "tnaxis", provider: "Tata Neu", bank: "Axis Bank", category: "fintech" },
+  { handle: "timecosmos", provider: "TimePay", bank: "Cosmos Bank", category: "fintech" },
+  { handle: "rmrbl", provider: "Zagg money", bank: "RBL Bank", category: "fintech" },
+  { handle: "ztrbl", provider: "ZET", bank: "RBL Bank", category: "fintech" },
+
+  // Wallets
+  { handle: "idfcpay", provider: "IDFC FIRST Bank", bank: "IDFC FIRST Bank", category: "bank" },
+  { handle: "amazonpay", provider: "Amazon Pay", category: "app" },
+  { handle: "spicepay", provider: "BHIM SpicePay", category: "fintech" },
+  { handle: "omni", provider: "OmniCard", category: "fintech" },
+  { handle: "dhani", provider: "Dhani", category: "fintech" },
+  { handle: "bpaywallet", provider: "Bajaj Finserv", category: "fintech" },
+  { handle: "trans", provider: "CheQ", category: "fintech" },
+  { handle: "pinelabs", provider: "PlusPay by Pine Labs", category: "fintech" },
+  { handle: "digikhata", provider: "Digikhata", category: "fintech" },
+  { handle: "liv", provider: "QuikWallet", category: "fintech" },
+  { handle: "imoney", provider: "iMoney Pay", bank: "ICICI Bank", category: "fintech" },
+  { handle: "zokudo", provider: "Zokudo", category: "fintech" },
+  { handle: "paymoni", provider: "Unimoni India", category: "fintech" },
+  { handle: "nye", provider: "NYE by RapiPay", category: "fintech" },
+  { handle: "payu", provider: "Citrus Wallet by PayU", category: "fintech" },
+  { handle: "ebixcash", provider: "EbixCash UPI", category: "fintech" },
+  { handle: "tbl", provider: "True Balance", category: "fintech" },
+  { handle: "paulpay", provider: "Paul Pay", category: "fintech" },
+  { handle: "obopay", provider: "Cashbook by Obopay", category: "fintech" },
+  { handle: "phonepe", provider: "PhonePe", category: "app" },
+  { handle: "mufin", provider: "Mufinpay", category: "fintech" },
+  { handle: "topay", provider: "Topay", category: "fintech" },
+  { handle: "payworld", provider: "Payworld", category: "fintech" },
+  { handle: "tapay", provider: "TA one", category: "fintech" },
+  { handle: "cred", provider: "CRED", category: "fintech" },
+  { handle: "jupiter", provider: "Jupiter Money", category: "fintech" },
+  { handle: "revolut", provider: "Revolut India", category: "fintech" },
+  { handle: "makash", provider: "Makash Digital Wallet", category: "fintech" },
+  { handle: "thecardco", provider: "The Card Company", category: "fintech" },
+  { handle: "mswipe", provider: "CTRLPay by Mswipe", category: "fintech" },
+  { handle: "yourisg", provider: "Consumer Choice Payments", category: "fintech" },
+  { handle: "enkash", provider: "EnKash", category: "fintech" },
+  { handle: "payx", provider: "Pay10 India", category: "fintech" },
+  { handle: "abcd", provider: "Aditya Birla Capital Digital", category: "fintech" },
+
+  // Banks' own apps
+  { handle: "csbpay", provider: "CSB Bank", bank: "CSB Bank", category: "bank" },
+  { handle: "cbin", provider: "Central Bank of India", bank: "Central Bank of India", category: "bank" },
+  { handle: "dnsbank", provider: "DNS Bank", bank: "DNS Bank", category: "cooperative-bank" },
+  { handle: "dbag", provider: "Deutsche Bank", bank: "Deutsche Bank", category: "bank" },
+  { handle: "purz", provider: "Equitas Small Finance Bank", bank: "Equitas Small Finance Bank", category: "small-finance-bank" },
+  { handle: "fbl", provider: "Federal Bank", bank: "Federal Bank", category: "bank" },
+  { handle: "finopay", provider: "Fino Payments Bank", bank: "Fino Payments Bank", category: "payments-bank" },
+  { handle: "pz", provider: "HDFC PayZapp", bank: "HDFC Bank", category: "app" },
+  { handle: "pzw", provider: "HDFC PayZapp", bank: "HDFC Bank", category: "app" },
+  { handle: "pzh", provider: "HDFC PayZapp", bank: "HDFC Bank", category: "app" },
+  { handle: "hsbcbank", provider: "HSBC Bank", bank: "HSBC Bank", category: "bank" },
+  { handle: "imobile", provider: "ICICI Bank", bank: "ICICI Bank", category: "bank" },
+  { handle: "compicici", provider: "ICICI Bank", bank: "ICICI Bank", category: "bank" },
+  { handle: "prepaidicici", provider: "ICICI Bank", bank: "ICICI Bank", category: "bank" },
+  { handle: "hpy", provider: "ICICI Bank", bank: "ICICI Bank", category: "bank" },
+  { handle: "dakpay", provider: "India Post Payments Bank", bank: "India Post Payments Bank", category: "payments-bank" },
+  { handle: "indianbk", provider: "Indian Bank", bank: "Indian Bank", category: "bank" },
+  { handle: "allbank", provider: "Indian Bank", bank: "Indian Bank", category: "bank" },
+  { handle: "indie", provider: "IndusInd Bank", bank: "IndusInd Bank", category: "bank" },
+  { handle: "induspay", provider: "IndusInd Bank", bank: "IndusInd Bank", category: "bank" },
+  { handle: "drindus", provider: "IndusInd Bank", bank: "IndusInd Bank", category: "bank" },
+  { handle: "jiopartner", provider: "Jio Payments Bank", bank: "Jio Payments Bank", category: "payments-bank" },
+  { handle: "jkb", provider: "Jammu & Kashmir Bank", bank: "Jammu & Kashmir Bank", category: "bank" },
+  { handle: "janabank", provider: "Jana Small Finance Bank", bank: "Jana Small Finance Bank", category: "small-finance-bank" },
+  { handle: "jsb", provider: "Janata Sahakari Bank", bank: "Janata Sahakari Bank", category: "cooperative-bank" },
+  { handle: "kotak811", provider: "Kotak Mahindra Bank", bank: "Kotak Mahindra Bank", category: "bank" },
+  { handle: "kotakpay", provider: "Kotak Mahindra Bank", bank: "Kotak Mahindra Bank", category: "bank" },
+  { handle: "kotakbank", provider: "Kotak Mahindra Bank", bank: "Kotak Mahindra Bank", category: "bank" },
+  { handle: "nsdlpbpay", provider: "NSDL Payments Bank", bank: "NSDL Payments Bank", category: "payments-bank" },
+  { handle: "nsdlpbma", provider: "NSDL Payments Bank", bank: "NSDL Payments Bank", category: "payments-bank" },
+  { handle: "slc", provider: "North East Small Finance Bank", bank: "North East Small Finance Bank", category: "small-finance-bank" },
+  { handle: "psbank", provider: "Punjab & Sind Bank", bank: "Punjab & Sind Bank", category: "bank" },
+  { handle: "pnbcc", provider: "Punjab National Bank", bank: "Punjab National Bank", category: "bank" },
+  { handle: "pnbcorp", provider: "Punjab National Bank", bank: "Punjab National Bank", category: "bank" },
+  { handle: "rblbank", provider: "RBL Bank", bank: "RBL Bank", category: "bank" },
+  { handle: "sbmbank", provider: "SBM Bank", bank: "SBM Bank", category: "bank" },
+  { handle: "sbipay", provider: "State Bank of India", bank: "State Bank of India", category: "bank" },
+  { handle: "druco", provider: "UCO Bank", bank: "UCO Bank", category: "bank" },
+  { handle: "ubi", provider: "Union Bank of India", bank: "Union Bank of India", category: "bank" },
+  { handle: "andb", provider: "Union Bank of India", bank: "Union Bank of India", category: "bank" },
+  { handle: "corp", provider: "Union Bank of India", bank: "Union Bank of India", category: "bank" },
+  { handle: "unitypay", provider: "Unity Small Finance Bank", bank: "Unity Small Finance Bank", category: "small-finance-bank" },
+  { handle: "unitybank", provider: "Unity Small Finance Bank", bank: "Unity Small Finance Bank", category: "small-finance-bank" },
+  { handle: "unitype", provider: "Unity Small Finance Bank", bank: "Unity Small Finance Bank", category: "small-finance-bank" },
+  { handle: "utkarshbank", provider: "Utkarsh Small Finance Bank", bank: "Utkarsh Small Finance Bank", category: "small-finance-bank" },
+  { handle: "yespay", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "yes", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "yesgo", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "ypbiz", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "bpyes", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "dbpay", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "mbank", provider: "YES Bank", bank: "YES Bank", category: "bank" },
+  { handle: "ntb", provider: "Nainital Bank", bank: "Nainital Bank", category: "bank" },
 ] as const;
 
 /**
@@ -244,20 +389,25 @@ export const NPCI_HANDLES_MAP: ReadonlyMap<string, UpiHandleInfo> = new Map(
 );
 
 /**
- * Total count of registered NPCI handles.
+ * Number of handles in this package.
  */
 export const TOTAL_KNOWN_HANDLES = NPCI_HANDLES_MAP.size;
 
+/** Drops surrounding spaces and one leading '@', then lowercases. */
+function cleanHandle(handle: string): string {
+  return handle.trim().replace(/^@/, "").trim().toLowerCase();
+}
+
 /**
- * Checks whether a given handle is recognized in the NPCI handles registry.
+ * Checks whether a given handle is in this package's handle list.
  * Accepts handle with or without leading '@' and is case-insensitive.
  *
  * @param handle - UPI handle (e.g. "okhdfcbank" or "@okhdfcbank")
- * @returns `true` if handle is registered, `false` otherwise
+ * @returns `true` if the handle is known, `false` otherwise
  */
 export function isKnownUpiHandle(handle: string): boolean {
   if (!handle || typeof handle !== "string") return false;
-  const cleaned = handle.startsWith("@") ? handle.slice(1).trim().toLowerCase() : handle.trim().toLowerCase();
+  const cleaned = cleanHandle(handle);
   return NPCI_HANDLES_MAP.has(cleaned);
 }
 
@@ -269,7 +419,7 @@ export function isKnownUpiHandle(handle: string): boolean {
  */
 export function getHandleInfo(handle: string): UpiHandleInfo | undefined {
   if (!handle || typeof handle !== "string") return undefined;
-  const cleaned = handle.startsWith("@") ? handle.slice(1).trim().toLowerCase() : handle.trim().toLowerCase();
+  const cleaned = cleanHandle(handle);
   return NPCI_HANDLES_MAP.get(cleaned);
 }
 
@@ -282,12 +432,13 @@ export function getHandleInfo(handle: string): UpiHandleInfo | undefined {
 export function getUpiProvider(handleOrVpa: string): string | undefined {
   if (!handleOrVpa || typeof handleOrVpa !== "string") return undefined;
   const parts = handleOrVpa.split("@");
+  if (parts.length > 2) return undefined;
   const handle = parts.length > 1 ? parts[1] : parts[0];
   return getHandleInfo(handle)?.provider;
 }
 
 /**
- * Returns a list of all registered NPCI UPI handles.
+ * Returns every handle in this package.
  */
 export function getAllHandles(): readonly UpiHandleInfo[] {
   return NPCI_HANDLES_LIST;
